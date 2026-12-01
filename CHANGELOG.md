@@ -1,16 +1,21 @@
 # Changelog
 
-Todas as alterações relevantes deste projeto serão documentadas aqui.
+Todas as mudanças relevantes deste projeto serão documentadas neste arquivo.
 
-O formato segue Keep a Changelog e o versionamento segue Semantic Versioning.
+O formato é baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- `DELETE /api/tasks/{id}` exclui uma tarefa; tarefas arquivadas não podem ser excluídas.
+
 ## [0.1.0] - 2026-12-01
 
-Primeira versão da API de tarefas.
+Primeira versão da API de tarefas. Ainda não há migrations (o schema é criado a partir do modelo EF Core), exclusão de tarefas nem reabertura de tarefa concluída.
 
 ### Added
+
 - Endpoints de tarefas em `/api/tasks`: listar (com `includeArchived`), consultar, criar, editar, mudar status, arquivar e desarquivar.
 - Fluxo de status do MVP: `Pending` vai para `InProgress`, `Completed` ou `Cancelled`; `InProgress` vai para `Completed` ou `Cancelled`; `Completed` e `Cancelled` são finais. Pedir o mesmo status é rejeitado.
 - `CompletedAt` preenchida ao concluir e cálculo de tarefa atrasada (`IsOverdue`).
@@ -23,6 +28,5 @@ Primeira versão da API de tarefas.
 - CI com formatação, build, testes unitários e de integração, e release manual pelo GitHub Actions.
 - README em português e inglês e documentação de arquitetura, workflow, casos de teste e CI.
 
-### Known limitations
-- Ainda não há migrations: o schema precisa ser criado a partir do modelo EF Core.
-- Não há exclusão de tarefas nem reabertura de tarefa concluída.
+[unreleased]: https://github.com/aqu1no1/dotnet-task-manager-api/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/aqu1no1/dotnet-task-manager-api/releases/tag/v0.1.0

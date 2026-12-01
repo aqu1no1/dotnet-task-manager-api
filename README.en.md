@@ -89,6 +89,7 @@ Archiving is not a status: it is the `IsArchived` flag, allowed only on complete
 | `PATCH` | `/api/tasks/{id}/status` | Changes the status |
 | `POST` | `/api/tasks/{id}/archive` | Archives a completed task |
 | `POST` | `/api/tasks/{id}/unarchive` | Unarchives a task |
+| `DELETE` | `/api/tasks/{id}` | Deletes a task that is not archived |
 
 > Errors use `ProblemDetails`: `400` for invalid data, `404` for an unknown task and `409` for a business rule. In development, the OpenAPI contract is at `/openapi/v1.json` and the interactive [Scalar](https://scalar.com) reference at `/scalar`. There are request examples in `src/TaskManager.Api/TaskManager.Api.http`.
 

@@ -59,6 +59,21 @@ public class TaskService(TaskManagerDbContext dbContext, TimeProvider timeProvid
     public Task<TaskResponseDto?> UnarchiveAsync(Guid id, CancellationToken cancellationToken = default) =>
         ChangeAsync(id, (task, now) => task.Unarchive(now), cancellationToken);
 
+    public async Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        var task = await dbContext.TaskItems.SingleOrDefaultAsync(item => item.Id == id, cancellationToken);
+        if (task is null)
+        {
+            return false;
+        }
+
+        task.EnsureCanBeDeleted();
+        dbContext.TaskItems.Remove(task);
+        await dbContext.SaveChangesAsync(cancellationToken);
+
+        return true;
+    }
+
     private async Task<TaskResponseDto?> ChangeAsync(
         Guid id,
         Action<TaskItem, DateTimeOffset> change,

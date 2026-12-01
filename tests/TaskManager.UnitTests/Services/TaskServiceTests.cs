@@ -124,6 +124,41 @@ public class TaskServiceTests
     }
 
     [Fact]
+    public async Task DeleteAsync_WhenTaskExists_ShouldRemoveIt()
+    {
+        var service = CreateService();
+        var created = await CreateTaskAsync(service);
+
+        var deleted = await service.DeleteAsync(created.Id);
+
+        Assert.True(deleted);
+        await using var context = CreateContext();
+        Assert.False(await context.TaskItems.AnyAsync(item => item.Id == created.Id));
+    }
+
+    [Fact]
+    public async Task DeleteAsync_WhenTaskIsArchived_ShouldFailAndKeepIt()
+    {
+        var service = CreateService();
+        var created = await CreateTaskAsync(service);
+        await service.ChangeStatusAsync(created.Id, TaskItemStatus.Completed);
+        await service.ArchiveAsync(created.Id);
+
+        await Assert.ThrowsAsync<BusinessRuleException>(() => service.DeleteAsync(created.Id));
+
+        await using var context = CreateContext();
+        Assert.True(await context.TaskItems.AnyAsync(item => item.Id == created.Id));
+    }
+
+    [Fact]
+    public async Task DeleteAsync_WhenTaskDoesNotExist_ShouldReturnFalse()
+    {
+        var service = CreateService();
+
+        Assert.False(await service.DeleteAsync(Guid.NewGuid()));
+    }
+
+    [Fact]
     public async Task Operations_WhenTaskDoesNotExist_ShouldReturnNull()
     {
         var service = CreateService();

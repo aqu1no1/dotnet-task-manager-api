@@ -78,6 +78,28 @@ public class TaskItemArchiveTests
     }
 
     [Fact]
+    public void EnsureCanBeDeleted_WhenTaskIsArchived_ShouldFail()
+    {
+        var task = TestTasks.Archived();
+
+        Assert.Throws<BusinessRuleException>(task.EnsureCanBeDeleted);
+    }
+
+    [Theory]
+    [InlineData(TaskItemStatus.Pending)]
+    [InlineData(TaskItemStatus.InProgress)]
+    [InlineData(TaskItemStatus.Completed)]
+    [InlineData(TaskItemStatus.Cancelled)]
+    public void EnsureCanBeDeleted_WhenTaskIsNotArchived_ShouldSucceed(TaskItemStatus status)
+    {
+        var task = TestTasks.InStatus(status);
+
+        var exception = Record.Exception(task.EnsureCanBeDeleted);
+
+        Assert.Null(exception);
+    }
+
+    [Fact]
     public void Unarchive_WhenTaskIsNotArchived_ShouldFail()
     {
         var task = TestTasks.InStatus(TaskItemStatus.Completed);

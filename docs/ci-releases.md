@@ -12,6 +12,17 @@ O workflow `.github/workflows/release.yml` aceita somente `workflow_dispatch` na
 
 O workflow não pode publicar enquanto a versão existir somente em `[Unreleased]`. Antes de uma release, atualize `<Version>` no `.csproj` e adicione ao changelog uma seção datada para essa mesma versão.
 
+### CHANGELOG
+
+O `CHANGELOG.md` segue o [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/):
+
+- Cada PR com mudança relevante para quem usa a API adiciona uma linha em `## [Unreleased]`, no grupo certo: `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed` ou `Security`. Só esses seis grupos; grupos vazios não ficam no arquivo.
+- As linhas descrevem o efeito para quem consome a API, não o commit. Mudanças só internas (refatoração, testes, CI) ficam fora, a menos que mudem o comportamento.
+- Na release, `[Unreleased]` vira `## [X.Y.Z] - AAAA-MM-DD`, um `## [Unreleased]` vazio volta para o topo e os links de comparação no fim do arquivo são atualizados (`[unreleased]` passa a comparar a partir da nova tag e entra a linha da nova versão).
+- A versão segue o SemVer: `PATCH` para correções, `MINOR` para funcionalidades compatíveis e `MAJOR` para mudanças que quebram o contrato. Enquanto a API estiver em `0.y.z`, mudanças incompatíveis sobem o `MINOR`.
+
+As notas da GitHub Release são o conteúdo da seção da versão, sem os links do fim do arquivo.
+
 Somente após as verificações e a geração do ZIP a action cria e envia a tag anotada e cria a GitHub Release com as notas da versão. A release não faz deploy nem aplica migrations em produção.
 
 Se a tag for enviada e a criação da GitHub Release falhar, interrompa e investigue antes de tentar novamente. O processo não deve mover a tag para outro commit.
