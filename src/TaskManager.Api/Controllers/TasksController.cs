@@ -78,6 +78,20 @@ public class TasksController(TaskService taskService) : ControllerBase
         return ToResult(await taskService.UnarchiveAsync(id, cancellationToken));
     }
 
+    [HttpDelete("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
+    {
+        if (!await taskService.DeleteAsync(id, cancellationToken))
+        {
+            return NotFound();
+        }
+
+        return NoContent();
+    }
+
     private ActionResult<TaskResponseDto> ToResult(TaskResponseDto? task)
     {
         if (task is null)

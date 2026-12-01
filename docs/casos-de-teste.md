@@ -80,6 +80,14 @@ Os testes de domínio e de service recebem o instante (`occurredAt` ou um `TimeP
 | CT-30 | Desarquivar | `Models/TaskItemArchiveTests.Unarchive_WhenTaskIsArchived_ShouldSucceed`, `Controllers/TaskArchiveTests.Unarchive_WhenTaskIsArchived_ShouldPersistUnarchivedState` |
 | CT-31 | `IsArchived` persistido | `Controllers/TaskArchiveTests.Archive_WhenTaskIsCompleted_ShouldPersistArchivedState` |
 
+## Exclusão
+
+| ID | Cenário | Teste |
+|---|---|---|
+| CT-39 | Excluir tarefa não arquivada | `Models/TaskItemArchiveTests.EnsureCanBeDeleted_WhenTaskIsNotArchived_ShouldSucceed`, `Services/TaskServiceTests.DeleteAsync_WhenTaskExists_ShouldRemoveIt`, `Controllers/TaskDeleteTests.Delete_WhenTaskIsNotArchived_ShouldRemoveIt` |
+| CT-40 | Excluir arquivada | `Models/TaskItemArchiveTests.EnsureCanBeDeleted_WhenTaskIsArchived_ShouldFail`, `Services/TaskServiceTests.DeleteAsync_WhenTaskIsArchived_ShouldFailAndKeepIt`, `Controllers/TaskDeleteTests.Delete_WhenTaskIsArchived_ShouldReturnConflictAndKeepIt` |
+| CT-41 | Excluir inexistente | `Services/TaskServiceTests.DeleteAsync_WhenTaskDoesNotExist_ShouldReturnFalse`, `Controllers/TaskDeleteTests.Delete_WhenTaskDoesNotExist_ShouldReturnNotFound` |
+
 ## API e persistência
 
 | ID | Requisição | Resultado | Teste |
@@ -95,5 +103,4 @@ Os testes de domínio e de service recebem o instante (`occurredAt` ou um `TimeP
 ## Fora do MVP
 
 - Reabrir tarefa concluída.
-- Excluir tarefas.
 - Testes E2E com o front-end Angular.

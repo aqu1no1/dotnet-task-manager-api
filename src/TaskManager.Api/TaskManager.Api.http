@@ -54,3 +54,7 @@ POST {{TaskManager.Api_HostAddress}}/api/tasks/{{taskId}}/archive
 POST {{TaskManager.Api_HostAddress}}/api/tasks/{{taskId}}/unarchive
 
 ###
+
+DELETE {{TaskManager.Api_HostAddress}}/api/tasks/{{taskId}}
+
+###

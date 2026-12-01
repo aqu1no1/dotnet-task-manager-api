@@ -89,6 +89,7 @@ Arquivar não é um status: é a flag `IsArchived`, permitida só em tarefas con
 | `PATCH` | `/api/tasks/{id}/status` | Muda o status |
 | `POST` | `/api/tasks/{id}/archive` | Arquiva uma tarefa concluída |
 | `POST` | `/api/tasks/{id}/unarchive` | Desarquiva uma tarefa |
+| `DELETE` | `/api/tasks/{id}` | Exclui uma tarefa que não está arquivada |
 
 > Erros usam `ProblemDetails`: `400` para dado inválido, `404` para tarefa inexistente e `409` para regra de negócio. Em desenvolvimento, o contrato OpenAPI fica em `/openapi/v1.json` e a referência interativa do [Scalar](https://scalar.com) em `/scalar`. Há exemplos de requisição em `src/TaskManager.Api/TaskManager.Api.http`.
 

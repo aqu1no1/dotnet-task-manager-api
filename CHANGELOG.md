@@ -12,6 +12,7 @@ O formato segue Keep a Changelog e o versionamento segue Semantic Versioning.
 - Erros em `ProblemDetails`: `400` para dado inválido, `404` para tarefa inexistente e `409` para regra de negócio.
 - Enums `status` e `priority` em texto no JSON.
 - Referência interativa da API com Scalar em `/scalar`, só em desenvolvimento.
+- `DELETE /api/tasks/{id}` exclui uma tarefa; tarefas arquivadas não podem ser excluídas.
 
 ### Changed
 - Uma tarefa pendente pode ser concluída diretamente, sem passar por em andamento.

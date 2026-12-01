@@ -29,7 +29,7 @@ Decisões tomadas para o MVP:
 - Pedir o mesmo status (por exemplo `Completed → Completed`) é rejeitado, como qualquer transição fora da tabela.
 - Uma tarefa concluída não é reaberta.
 - Um prazo (`DueDate`) no passado é aceito; a tarefa aparece como atrasada.
-- Não há exclusão de tarefas: arquivar é a forma de tirá-las da lista.
+- Uma tarefa pode ser excluída (`DELETE`, remoção física do banco) em qualquer status, menos quando está arquivada: tarefas arquivadas são somente leitura até serem desarquivadas.
 
 ## Service
 
@@ -48,10 +48,11 @@ O relógio vem de um `TimeProvider` injetado (`TimeProvider.System` na API). Os 
 | `PATCH /api/tasks/{id}/status` | `ChangeTaskStatusDto` | `200` | `400`, `404`, `409` |
 | `POST /api/tasks/{id}/archive` | — | `200` | `404`, `409` |
 | `POST /api/tasks/{id}/unarchive` | — | `200` | `404`, `409` |
+| `DELETE /api/tasks/{id}` | — | `204` | `404`, `409` |
 
 - Enums (`status`, `priority`) trafegam como texto, por exemplo `"InProgress"`. Números são rejeitados com `400`.
 - Todo erro usa `ProblemDetails` (`application/problem+json`):
   - `400`: DTO inválido (`ValidationProblemDetails`, com `errors` por campo) ou dado recusado pelo domínio, como um título que fica com menos de 3 caracteres depois do `Trim()`.
   - `404`: tarefa inexistente.
-  - `409`: violação de regra de negócio (`BusinessRuleException`), como concluir uma tarefa cancelada ou editar uma arquivada.
+  - `409`: violação de regra de negócio (`BusinessRuleException`), como concluir uma tarefa cancelada, editar uma arquivada ou excluir uma arquivada.
 - O mapeamento das exceções fica em `Common/Errors/ApiExceptionHandler.cs`. Exceções não previstas seguem como `500`.

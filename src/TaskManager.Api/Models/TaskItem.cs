@@ -122,6 +122,14 @@ public class TaskItem
         UpdatedAt = occurredAt.ToUniversalTime();
     }
 
+    public void EnsureCanBeDeleted()
+    {
+        if (IsArchived)
+        {
+            throw new BusinessRuleException("Archived tasks cannot be deleted. Unarchive the task first.");
+        }
+    }
+
     private void EnsureNotArchived()
     {
         if (IsArchived)
