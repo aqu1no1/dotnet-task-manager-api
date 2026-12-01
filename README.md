@@ -10,7 +10,7 @@
 
 ## Sobre
 
-Backend do Task Manager, consumido pelo [front-end em Angular](https://github.com/aqu1no1/angular-task-manager-web). Cada tarefa tem título, descrição, prioridade (`Low`, `Medium`, `High`) e prazo opcional. Ela começa como pendente, passa a em andamento e termina concluída ou cancelada. As concluídas podem ser arquivadas, e uma tarefa que passa do prazo sem terminar fica marcada como atrasada.
+Backend do Task Manager, consumido pelo [front-end em Angular](https://github.com/aqu1no1/angular-task-manager-web). Cada tarefa tem título, descrição, prioridade (`Low`, `Medium`, `High`) e prazo opcional. Ela começa como pendente, pode passar a em andamento e termina concluída ou cancelada. As concluídas podem ser arquivadas, e uma tarefa que passa do prazo sem terminar fica marcada como atrasada.
 
 **Tecnologias:** `C#` · `ASP.NET Core 10` · `Entity Framework Core 10` · `PostgreSQL 17` · `Docker Compose` · `OpenAPI`
 
@@ -21,6 +21,7 @@ stateDiagram-v2
     direction LR
     [*] --> Pending
     Pending --> InProgress
+    Pending --> Completed
     Pending --> Cancelled
     InProgress --> Completed
     InProgress --> Cancelled
