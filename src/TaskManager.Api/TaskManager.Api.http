@@ -1,6 +1,56 @@
 @TaskManager.Api_HostAddress = http://localhost:5186
+@taskId = 00000000-0000-0000-0000-000000000000
 
 GET {{TaskManager.Api_HostAddress}}/openapi/v1.json
 Accept: application/json
+
+###
+
+GET {{TaskManager.Api_HostAddress}}/api/tasks?includeArchived=false
+Accept: application/json
+
+###
+
+POST {{TaskManager.Api_HostAddress}}/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Estudar C#",
+  "description": "Ler sobre records e pattern matching",
+  "priority": "Medium",
+  "dueDate": "2026-12-15T18:00:00-03:00"
+}
+
+###
+
+GET {{TaskManager.Api_HostAddress}}/api/tasks/{{taskId}}
+Accept: application/json
+
+###
+
+PUT {{TaskManager.Api_HostAddress}}/api/tasks/{{taskId}}
+Content-Type: application/json
+
+{
+  "title": "Estudar C# e EF Core",
+  "priority": "High"
+}
+
+###
+
+PATCH {{TaskManager.Api_HostAddress}}/api/tasks/{{taskId}}/status
+Content-Type: application/json
+
+{
+  "status": "Completed"
+}
+
+###
+
+POST {{TaskManager.Api_HostAddress}}/api/tasks/{{taskId}}/archive
+
+###
+
+POST {{TaskManager.Api_HostAddress}}/api/tasks/{{taskId}}/unarchive
 
 ###

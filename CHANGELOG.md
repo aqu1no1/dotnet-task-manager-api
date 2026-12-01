@@ -8,6 +8,9 @@ O formato segue Keep a Changelog e o versionamento segue Semantic Versioning.
 
 ### Added
 - Estrutura inicial da API, projetos de teste e documentação de CI/CD.
+- Endpoints de tarefas em `/api/tasks`: listar, consultar, criar, editar, mudar status, arquivar e desarquivar.
+- Erros em `ProblemDetails`: `400` para dado inválido, `404` para tarefa inexistente e `409` para regra de negócio.
+- Enums `status` e `priority` em texto no JSON.
 
 ### Changed
 - Uma tarefa pendente pode ser concluída diretamente, sem passar por em andamento.

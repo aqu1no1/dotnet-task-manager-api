@@ -36,3 +36,22 @@ Decisões tomadas para o MVP:
 `TaskService` carrega a tarefa pelo `TaskManagerDbContext`, chama o método de domínio e salva. Ele devolve `TaskResponseDto`, ou `null` quando a tarefa não existe, e deixa as exceções de regra (`BusinessRuleException`) e de dado inválido (`ArgumentException`) subirem para a API.
 
 O relógio vem de um `TimeProvider` injetado (`TimeProvider.System` na API). Os testes do service usam um relógio fixo e o provedor InMemory do EF Core, então `CreatedAt`, `CompletedAt` e `IsOverdue` são verificados com valores exatos, sem depender de `DateTimeOffset.UtcNow`.
+
+## Contrato HTTP
+
+| Método e rota | Corpo | Sucesso | Erros |
+|---|---|---|---|
+| `GET /api/tasks?includeArchived=false` | — | `200` com a lista | — |
+| `GET /api/tasks/{id}` | — | `200` | `404` |
+| `POST /api/tasks` | `CreateTaskDto` | `201` com `Location` | `400` |
+| `PUT /api/tasks/{id}` | `UpdateTaskDto` | `200` | `400`, `404`, `409` |
+| `PATCH /api/tasks/{id}/status` | `ChangeTaskStatusDto` | `200` | `400`, `404`, `409` |
+| `POST /api/tasks/{id}/archive` | — | `200` | `404`, `409` |
+| `POST /api/tasks/{id}/unarchive` | — | `200` | `404`, `409` |
+
+- Enums (`status`, `priority`) trafegam como texto, por exemplo `"InProgress"`. Números são rejeitados com `400`.
+- Todo erro usa `ProblemDetails` (`application/problem+json`):
+  - `400`: DTO inválido (`ValidationProblemDetails`, com `errors` por campo) ou dado recusado pelo domínio, como um título que fica com menos de 3 caracteres depois do `Trim()`.
+  - `404`: tarefa inexistente.
+  - `409`: violação de regra de negócio (`BusinessRuleException`), como concluir uma tarefa cancelada ou editar uma arquivada.
+- O mapeamento das exceções fica em `Common/Errors/ApiExceptionHandler.cs`. Exceções não previstas seguem como `500`.
