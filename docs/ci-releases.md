@@ -4,7 +4,7 @@
 
 O workflow `.github/workflows/ci.yml` roda em Pull Requests para `main`, em pushes para `main` e quando é chamado pelo workflow de release. Ele valida formatação e build, depois executa testes unitários e testes de integração com PostgreSQL 17 efêmero. Cada suíte envia seu resultado TRX e cobertura Cobertura como artefatos do workflow. Um script valida que o TRX contém pelo menos um teste descoberto, para impedir que uma suíte vazia apareça como sucesso.
 
-Os testes de integração usam exclusivamente o banco `task_manager_test` criado pelo job; não usam o banco local nem credenciais de produção. Até a primeira migration ser criada, o teste prepara o schema diretamente a partir do modelo EF Core. Depois que migrations forem adicionadas, o teste deverá passar a aplicá-las.
+Os testes de integração usam exclusivamente o banco `task_manager_test` criado pelo job; não usam o banco local nem credenciais de produção. Eles sobem a API em memória com `WebApplicationFactory<Program>` (`tests/TaskManager.IntegrationTests/Infrastructure`), que lê a mesma `ConnectionStrings__DefaultConnection`, e fazem as requisições HTTP de verdade contra o PostgreSQL. Todas as classes ficam na coleção `PostgreSQL`, então compartilham uma instância da API e rodam em sequência. Até a primeira migration ser criada, o fixture prepara o schema com `EnsureCreated` a partir do modelo EF Core. Depois que migrations forem adicionadas, ele deverá passar a aplicá-las.
 
 ## Release manual
 
