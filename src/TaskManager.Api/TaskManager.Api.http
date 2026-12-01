@@ -6,7 +6,17 @@ Accept: application/json
 
 ###
 
-GET {{TaskManager.Api_HostAddress}}/api/tasks?includeArchived=false
+GET {{TaskManager.Api_HostAddress}}/api/tasks?page=1&pageSize=8&status=Pending&priority=High&search=docker&overdue=false&sort=DueDate
+Accept: application/json
+
+###
+
+GET {{TaskManager.Api_HostAddress}}/api/tasks?archived=true&sort=CompletedAt
+Accept: application/json
+
+###
+
+GET {{TaskManager.Api_HostAddress}}/api/tasks/summary
 Accept: application/json
 
 ###

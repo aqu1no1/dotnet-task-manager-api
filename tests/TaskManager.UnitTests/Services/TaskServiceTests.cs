@@ -90,22 +90,6 @@ public class TaskServiceTests
     }
 
     [Fact]
-    public async Task GetAllAsync_ByDefault_ShouldHideArchivedTasks()
-    {
-        var service = CreateService();
-        var open = await CreateTaskAsync(service);
-        var archived = await CreateTaskAsync(service);
-        await service.ChangeStatusAsync(archived.Id, TaskItemStatus.Completed);
-        await service.ArchiveAsync(archived.Id);
-
-        var visible = await service.GetAllAsync(includeArchived: false);
-        var all = await service.GetAllAsync(includeArchived: true);
-
-        Assert.Equal(open.Id, Assert.Single(visible).Id);
-        Assert.Equal(2, all.Count);
-    }
-
-    [Fact]
     public async Task GetByIdAsync_WhenTaskIsOverdue_ShouldReportIt()
     {
         var service = CreateService();

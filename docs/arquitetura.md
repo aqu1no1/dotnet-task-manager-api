@@ -41,7 +41,8 @@ O relógio vem de um `TimeProvider` injetado (`TimeProvider.System` na API). Os 
 
 | Método e rota | Corpo | Sucesso | Erros |
 |---|---|---|---|
-| `GET /api/tasks?includeArchived=false` | — | `200` com a lista | — |
+| `GET /api/tasks` | — | `200` com uma página | `400` |
+| `GET /api/tasks/summary` | — | `200` com as contagens | — |
 | `GET /api/tasks/{id}` | — | `200` | `404` |
 | `POST /api/tasks` | `CreateTaskDto` | `201` com `Location` | `400` |
 | `PUT /api/tasks/{id}` | `UpdateTaskDto` | `200` | `400`, `404`, `409` |
@@ -49,6 +50,25 @@ O relógio vem de um `TimeProvider` injetado (`TimeProvider.System` na API). Os 
 | `POST /api/tasks/{id}/archive` | — | `200` | `404`, `409` |
 | `POST /api/tasks/{id}/unarchive` | — | `200` | `404`, `409` |
 | `DELETE /api/tasks/{id}` | — | `204` | `404`, `409` |
+
+### Listagem
+
+`GET /api/tasks` aceita estes parâmetros de query, todos opcionais:
+
+| Parâmetro | Padrão | O que faz |
+|---|---|---|
+| `page` | `1` | Página, a partir de 1 |
+| `pageSize` | `20` | Itens por página, de 1 a 100 |
+| `status` | — | `Pending`, `InProgress`, `Completed` ou `Cancelled` |
+| `priority` | — | `Low`, `Medium` ou `High` |
+| `search` | — | Texto no título ou na descrição, sem diferenciar maiúsculas (até 100 caracteres) |
+| `overdue` | `false` | Só tarefas abertas com prazo vencido |
+| `archived` | `false` | `false` lista as ativas; `true`, só as arquivadas |
+| `sort` | `Newest` | `Newest` (criação, mais nova primeiro), `DueDate` (prazo mais próximo primeiro, sem prazo por último) ou `CompletedAt` (conclusão mais recente primeiro) |
+
+A resposta é `{ items, page, pageSize, totalCount, totalPages }`. Valores fora dos limites ou desconhecidos respondem `400`.
+
+`GET /api/tasks/summary` devolve `{ total, pending, inProgress, completed, cancelled, overdue, archived }`. As contagens por status e `overdue` consideram só as tarefas ativas; `archived` conta as arquivadas. É o que alimenta os contadores da Home, das abas e da barra lateral do design.
 
 - Enums (`status`, `priority`) trafegam como texto, por exemplo `"InProgress"`. Números são rejeitados com `400`.
 - Todo erro usa `ProblemDetails` (`application/problem+json`):

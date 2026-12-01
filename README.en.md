@@ -82,7 +82,8 @@ Archiving is not a status: it is the `IsArchived` flag, allowed only on complete
 
 | Method | Route | What it does |
 | --- | --- | --- |
-| `GET` | `/api/tasks?includeArchived=false` | Lists tasks, without archived ones by default |
+| `GET` | `/api/tasks` | Lists tasks with pagination, search, filters (status, priority, overdue, archived) and sorting |
+| `GET` | `/api/tasks/summary` | Counts by status, overdue and archived |
 | `GET` | `/api/tasks/{id}` | Gets a task |
 | `POST` | `/api/tasks` | Creates a task |
 | `PUT` | `/api/tasks/{id}` | Edits title, description, priority and due date |

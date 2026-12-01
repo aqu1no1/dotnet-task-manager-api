@@ -82,7 +82,8 @@ Arquivar não é um status: é a flag `IsArchived`, permitida só em tarefas con
 
 | Método | Rota | O que faz |
 | --- | --- | --- |
-| `GET` | `/api/tasks?includeArchived=false` | Lista as tarefas, sem as arquivadas por padrão |
+| `GET` | `/api/tasks` | Lista as tarefas com paginação, busca, filtros (status, prioridade, atrasadas, arquivadas) e ordenação |
+| `GET` | `/api/tasks/summary` | Contagens por status, atrasadas e arquivadas |
 | `GET` | `/api/tasks/{id}` | Consulta uma tarefa |
 | `POST` | `/api/tasks` | Cria uma tarefa |
 | `PUT` | `/api/tasks/{id}` | Edita título, descrição, prioridade e prazo |

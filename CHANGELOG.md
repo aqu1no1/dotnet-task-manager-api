@@ -13,6 +13,8 @@ O formato segue Keep a Changelog e o versionamento segue Semantic Versioning.
 - Enums `status` e `priority` em texto no JSON.
 - Referência interativa da API com Scalar em `/scalar`, só em desenvolvimento.
 - `DELETE /api/tasks/{id}` exclui uma tarefa; tarefas arquivadas não podem ser excluídas.
+- Listagem `GET /api/tasks` paginada, com busca, filtros por status, prioridade, atrasadas e arquivadas, e ordenação por criação, prazo ou conclusão.
+- `GET /api/tasks/summary` com as contagens por status, atrasadas e arquivadas.
 
 ### Changed
 - Uma tarefa pendente pode ser concluída diretamente, sem passar por em andamento.
