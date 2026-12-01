@@ -1,3 +1,5 @@
+using TaskManager.Api.Common.Errors;
+
 namespace TaskManager.Api.Models;
 
 public class TaskItem
@@ -50,16 +52,18 @@ public class TaskItem
 
     public void TransitionTo(TaskItemStatus newStatus, DateTimeOffset occurredAt)
     {
+        EnsureNotArchived();
+
         var isAllowed = (Status, newStatus) switch
         {
-            (TaskItemStatus.Pending, TaskItemStatus.InProgress or TaskItemStatus.Cancelled) => true,
+            (TaskItemStatus.Pending, TaskItemStatus.InProgress or TaskItemStatus.Completed or TaskItemStatus.Cancelled) => true,
             (TaskItemStatus.InProgress, TaskItemStatus.Completed or TaskItemStatus.Cancelled) => true,
             _ => false
         };
 
         if (!isAllowed)
         {
-            throw new InvalidOperationException($"Transition from {Status} to {newStatus} is not allowed.");
+            throw new BusinessRuleException($"Transition from {Status} to {newStatus} is not allowed.");
         }
 
         Status = newStatus;
@@ -71,9 +75,11 @@ public class TaskItem
 
     public void Archive(DateTimeOffset occurredAt)
     {
+        EnsureNotArchived();
+
         if (Status != TaskItemStatus.Completed)
         {
-            throw new InvalidOperationException("Only completed tasks can be archived.");
+            throw new BusinessRuleException("Only completed tasks can be archived.");
         }
 
         IsArchived = true;
@@ -84,7 +90,7 @@ public class TaskItem
     {
         if (!IsArchived)
         {
-            throw new InvalidOperationException("The task is not archived.");
+            throw new BusinessRuleException("The task is not archived.");
         }
 
         IsArchived = false;
@@ -98,9 +104,11 @@ public class TaskItem
         string? description = null,
         DateTimeOffset? dueDate = null)
     {
-        if (IsArchived || Status is TaskItemStatus.Completed or TaskItemStatus.Cancelled)
+        EnsureNotArchived();
+
+        if (Status is TaskItemStatus.Completed or TaskItemStatus.Cancelled)
         {
-            throw new InvalidOperationException("Only pending or in-progress tasks can be updated.");
+            throw new BusinessRuleException("Only pending or in-progress tasks can be updated.");
         }
 
         var validatedTitle = ValidateTitle(title);
@@ -112,6 +120,14 @@ public class TaskItem
         Priority = validatedPriority;
         DueDate = dueDate?.ToUniversalTime();
         UpdatedAt = occurredAt.ToUniversalTime();
+    }
+
+    private void EnsureNotArchived()
+    {
+        if (IsArchived)
+        {
+            throw new BusinessRuleException("Archived tasks cannot be changed. Unarchive the task first.");
+        }
     }
 
     private static string ValidateTitle(string title)

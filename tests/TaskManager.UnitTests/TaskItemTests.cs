@@ -1,3 +1,4 @@
+using TaskManager.Api.Common.Errors;
 using TaskManager.Api.Models;
 
 namespace TaskManager.UnitTests;
@@ -38,19 +39,11 @@ public class TaskItemTests
     }
 
     [Fact]
-    public void PendingTaskCannotBeCompletedDirectly()
-    {
-        var task = new TaskItem("Implement tests", TaskPriority.Medium, Now);
-
-        Assert.Throws<InvalidOperationException>(() => task.TransitionTo(TaskItemStatus.Completed, Now));
-    }
-
-    [Fact]
     public void OnlyCompletedTaskCanBeArchivedAndThenUnarchived()
     {
         var task = new TaskItem("Implement tests", TaskPriority.Medium, Now);
 
-        Assert.Throws<InvalidOperationException>(() => task.Archive(Now));
+        Assert.Throws<BusinessRuleException>(() => task.Archive(Now));
 
         task.TransitionTo(TaskItemStatus.InProgress, Now.AddMinutes(1));
         task.TransitionTo(TaskItemStatus.Completed, Now.AddMinutes(2));
