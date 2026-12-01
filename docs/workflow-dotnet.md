@@ -11,7 +11,7 @@
    ConnectionStrings__DefaultConnection='Host=localhost;Port=5433;Database=task_manager_db;Username=task_manager;Password=sua_senha_local' dotnet run --project src/TaskManager.Api
    ```
 
-5. Consulte o OpenAPI em `/openapi/v1.json` no ambiente de desenvolvimento.
+5. Em desenvolvimento, consulte o contrato em `/openapi/v1.json` ou abra `/scalar` para ver e testar as rotas pelo navegador (por exemplo `http://localhost:5186/scalar`). Os dois só existem com `ASPNETCORE_ENVIRONMENT=Development`.
 
 ## Ciclo de uma mudança
 
