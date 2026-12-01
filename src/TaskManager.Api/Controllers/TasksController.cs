@@ -9,12 +9,20 @@ namespace TaskManager.Api.Controllers;
 public class TasksController(TaskService taskService) : ControllerBase
 {
     [HttpGet]
-    [ProducesResponseType<IReadOnlyList<TaskResponseDto>>(StatusCodes.Status200OK)]
-    public async Task<ActionResult<IReadOnlyList<TaskResponseDto>>> GetAll(
-        [FromQuery] bool includeArchived,
+    [ProducesResponseType<PagedResponseDto<TaskResponseDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<PagedResponseDto<TaskResponseDto>>> List(
+        [FromQuery] TaskListQuery query,
         CancellationToken cancellationToken)
     {
-        return Ok(await taskService.GetAllAsync(includeArchived, cancellationToken));
+        return Ok(await taskService.ListAsync(query, cancellationToken));
+    }
+
+    [HttpGet("summary")]
+    [ProducesResponseType<TaskSummaryDto>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<TaskSummaryDto>> Summary(CancellationToken cancellationToken)
+    {
+        return Ok(await taskService.GetSummaryAsync(cancellationToken));
     }
 
     [HttpGet("{id:guid}")]

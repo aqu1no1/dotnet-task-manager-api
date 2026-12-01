@@ -50,15 +50,16 @@ public class TaskArchiveTests
     }
 
     [Fact]
-    public async Task GetAll_ShouldHideArchivedTasksUnlessRequested()
+    public async Task List_ShouldSeparateActiveAndArchivedTasks()
     {
-        var archived = await CreateArchivedTaskAsync("Listar arquivada");
+        var title = $"Listar arquivada {Guid.NewGuid():N}";
+        var archived = await CreateArchivedTaskAsync(title);
 
-        var visible = await GetTasksAsync(includeArchived: false);
-        var all = await GetTasksAsync(includeArchived: true);
+        var active = await ListAsync(title, archived: false);
+        var archivedOnly = await ListAsync(title, archived: true);
 
-        Assert.DoesNotContain(visible, task => task.Id == archived.Id);
-        Assert.Contains(all, task => task.Id == archived.Id);
+        Assert.DoesNotContain(active.Items, task => task.Id == archived.Id);
+        Assert.Equal(archived.Id, Assert.Single(archivedOnly.Items).Id);
     }
 
     [Fact]
@@ -124,11 +125,11 @@ public class TaskArchiveTests
         return created;
     }
 
-    private async Task<List<TaskResponseDto>> GetTasksAsync(bool includeArchived)
+    private async Task<PagedResponseDto<TaskResponseDto>> ListAsync(string search, bool archived)
     {
-        var tasks = await client.GetFromJsonAsync<List<TaskResponseDto>>(
-            $"{TaskApiClient.TasksPath}?includeArchived={includeArchived}",
+        var page = await client.GetFromJsonAsync<PagedResponseDto<TaskResponseDto>>(
+            $"{TaskApiClient.TasksPath}?search={Uri.EscapeDataString(search)}&archived={archived}",
             TaskApiClient.JsonOptions);
-        return tasks ?? [];
+        return page ?? throw new InvalidOperationException("The response body is empty.");
     }
 }

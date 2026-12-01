@@ -7,18 +7,73 @@ namespace TaskManager.Api.Services;
 
 public class TaskService(TaskManagerDbContext dbContext, TimeProvider timeProvider)
 {
-    public async Task<IReadOnlyList<TaskResponseDto>> GetAllAsync(
-        bool includeArchived,
+    public async Task<PagedResponseDto<TaskResponseDto>> ListAsync(
+        TaskListQuery query,
         CancellationToken cancellationToken = default)
     {
-        var tasks = await dbContext.TaskItems
+        var now = timeProvider.GetUtcNow();
+        var tasks = dbContext.TaskItems
             .AsNoTracking()
-            .Where(item => includeArchived || !item.IsArchived)
-            .OrderByDescending(item => item.CreatedAt)
+            .Where(item => item.IsArchived == query.Archived);
+
+        if (query.Status is { } status)
+        {
+            tasks = tasks.Where(item => item.Status == status);
+        }
+
+        if (query.Priority is { } priority)
+        {
+            tasks = tasks.Where(item => item.Priority == priority);
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.Search))
+        {
+            var term = query.Search.Trim().ToLower();
+            tasks = tasks.Where(item =>
+                item.Title.ToLower().Contains(term)
+                || (item.Description != null && item.Description.ToLower().Contains(term)));
+        }
+
+        if (query.Overdue)
+        {
+            tasks = WhereOverdue(tasks, now);
+        }
+
+        var totalCount = await tasks.CountAsync(cancellationToken);
+        var page = await ApplySort(tasks, query.Sort)
+            .Skip((query.Page - 1) * query.PageSize)
+            .Take(query.PageSize)
             .ToListAsync(cancellationToken);
 
+        return new PagedResponseDto<TaskResponseDto>
+        {
+            Items = page.Select(item => TaskResponseDto.FromEntity(item, now)).ToList(),
+            Page = query.Page,
+            PageSize = query.PageSize,
+            TotalCount = totalCount
+        };
+    }
+
+    public async Task<TaskSummaryDto> GetSummaryAsync(CancellationToken cancellationToken = default)
+    {
         var now = timeProvider.GetUtcNow();
-        return tasks.Select(item => TaskResponseDto.FromEntity(item, now)).ToList();
+        var active = dbContext.TaskItems.AsNoTracking().Where(item => !item.IsArchived);
+
+        var byStatus = await active
+            .GroupBy(item => item.Status)
+            .Select(group => new { Status = group.Key, Count = group.Count() })
+            .ToDictionaryAsync(entry => entry.Status, entry => entry.Count, cancellationToken);
+
+        return new TaskSummaryDto
+        {
+            Total = byStatus.Values.Sum(),
+            Pending = byStatus.GetValueOrDefault(TaskItemStatus.Pending),
+            InProgress = byStatus.GetValueOrDefault(TaskItemStatus.InProgress),
+            Completed = byStatus.GetValueOrDefault(TaskItemStatus.Completed),
+            Cancelled = byStatus.GetValueOrDefault(TaskItemStatus.Cancelled),
+            Overdue = await WhereOverdue(active, now).CountAsync(cancellationToken),
+            Archived = await dbContext.TaskItems.CountAsync(item => item.IsArchived, cancellationToken)
+        };
     }
 
     public async Task<TaskResponseDto?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
@@ -91,6 +146,28 @@ public class TaskService(TaskManagerDbContext dbContext, TimeProvider timeProvid
 
         return TaskResponseDto.FromEntity(task, now);
     }
+
+    private static IQueryable<TaskItem> WhereOverdue(IQueryable<TaskItem> tasks, DateTimeOffset now) =>
+        tasks.Where(item =>
+            (item.Status == TaskItemStatus.Pending || item.Status == TaskItemStatus.InProgress)
+            && item.DueDate != null
+            && item.DueDate < now);
+
+    private static IQueryable<TaskItem> ApplySort(IQueryable<TaskItem> tasks, TaskSort sort) => sort switch
+    {
+        TaskSort.DueDate => tasks
+            .OrderBy(item => item.DueDate == null)
+            .ThenBy(item => item.DueDate)
+            .ThenByDescending(item => item.CreatedAt)
+            .ThenBy(item => item.Id),
+        TaskSort.CompletedAt => tasks
+            .OrderBy(item => item.CompletedAt == null)
+            .ThenByDescending(item => item.CompletedAt)
+            .ThenBy(item => item.Id),
+        _ => tasks
+            .OrderByDescending(item => item.CreatedAt)
+            .ThenBy(item => item.Id)
+    };
 
     private static TaskPriority RequirePriority(TaskPriority? priority) =>
         priority ?? throw new ArgumentException("Priority is required.", nameof(priority));

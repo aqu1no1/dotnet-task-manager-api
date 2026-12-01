@@ -88,6 +88,20 @@ Os testes de domínio e de service recebem o instante (`occurredAt` ou um `TimeP
 | CT-40 | Excluir arquivada | `Models/TaskItemArchiveTests.EnsureCanBeDeleted_WhenTaskIsArchived_ShouldFail`, `Services/TaskServiceTests.DeleteAsync_WhenTaskIsArchived_ShouldFailAndKeepIt`, `Controllers/TaskDeleteTests.Delete_WhenTaskIsArchived_ShouldReturnConflictAndKeepIt` |
 | CT-41 | Excluir inexistente | `Services/TaskServiceTests.DeleteAsync_WhenTaskDoesNotExist_ShouldReturnFalse`, `Controllers/TaskDeleteTests.Delete_WhenTaskDoesNotExist_ShouldReturnNotFound` |
 
+## Listagem e resumo
+
+| ID | Cenário | Teste |
+|---|---|---|
+| CT-42 | Lista padrão só com ativas, mais nova primeiro | `Services/TaskServiceListTests.ListAsync_ByDefault_ShouldReturnOnlyActiveTasksNewestFirst`, `Controllers/TaskArchiveTests.List_ShouldSeparateActiveAndArchivedTasks` |
+| CT-43 | `archived=true` só com arquivadas | `Services/TaskServiceListTests.ListAsync_WithArchived_ShouldReturnOnlyArchivedTasks`, o mesmo teste de controller de CT-42 |
+| CT-44 | Paginação e totais | `Services/TaskServiceListTests.ListAsync_WithPage_ShouldReturnThatPageAndTotals`, `Controllers/TaskListTests.List_WithPageAndSearch_ShouldReturnPageAndTotals` |
+| CT-45 | Filtros de status e prioridade combinados | `Services/TaskServiceListTests.ListAsync_WithStatusAndPriority_ShouldCombineFilters`, `Controllers/TaskListTests.List_WithStatusAndPriority_ShouldCombineFilters` |
+| CT-46 | Busca no título e na descrição sem diferenciar maiúsculas | `Services/TaskServiceListTests.ListAsync_WithSearch_ShouldMatchTitleOrDescriptionIgnoringCase`, `Controllers/TaskListTests.List_WithSearch_ShouldIgnoreCase` |
+| CT-47 | Somente atrasadas | `Services/TaskServiceListTests.ListAsync_WithOverdue_ShouldReturnOnlyOpenTasksPastDueDate`, `Controllers/TaskListTests.List_WithOverdue_ShouldReturnOnlyOpenTasksPastDueDate` |
+| CT-48 | Ordenação por prazo | `Services/TaskServiceListTests.ListAsync_SortedByDueDate_ShouldPutTasksWithoutDueDateLast`, `Controllers/TaskListTests.List_SortedByDueDate_ShouldReturnSoonestFirst` |
+| CT-49 | Query inválida | `Controllers/TaskListTests.List_WithInvalidQuery_ShouldReturnBadRequest` |
+| CT-50 | Resumo de contagens | `Services/TaskServiceListTests.GetSummaryAsync_ShouldCountActiveTasksByStatusOverdueAndArchived`, `Controllers/TaskListTests.Summary_AfterCreatingTasks_ShouldCountThem` |
+
 ## API e persistência
 
 | ID | Requisição | Resultado | Teste |
