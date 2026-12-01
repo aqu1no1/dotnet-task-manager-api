@@ -9,8 +9,17 @@ O formato é baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 ### Added
 
 - `DELETE /api/tasks/{id}` exclui uma tarefa; tarefas arquivadas não podem ser excluídas.
-- Listagem `GET /api/tasks` paginada, com busca, filtros por status, prioridade, atrasadas e arquivadas, e ordenação por criação, prazo ou conclusão.
+- Busca, filtros por status, prioridade, atrasadas e arquivadas, e ordenação por criação, prazo ou conclusão em `GET /api/tasks`.
 - `GET /api/tasks/summary` com as contagens por status, atrasadas e arquivadas.
+
+### Changed
+
+- `GET /api/tasks` agora é paginado (`page`, `pageSize` até 100) e devolve `{ items, page, pageSize, totalCount, totalPages }` em vez de um array. Clientes da 0.1.0 precisam ler `items`.
+- `archived=true` lista só as tarefas arquivadas; sem o parâmetro, a lista traz só as ativas.
+
+### Removed
+
+- Parâmetro `includeArchived` de `GET /api/tasks`, substituído por `archived`.
 
 ## [0.1.0] - 2026-12-01
 
