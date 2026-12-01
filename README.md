@@ -12,7 +12,7 @@
 
 Backend do Task Manager, consumido pelo [front-end em Angular](https://github.com/aqu1no1/angular-task-manager-web). Cada tarefa tem título, descrição, prioridade (`Low`, `Medium`, `High`) e prazo opcional. Ela começa como pendente, pode passar a em andamento e termina concluída ou cancelada. As concluídas podem ser arquivadas, e uma tarefa que passa do prazo sem terminar fica marcada como atrasada.
 
-**Tecnologias:** `C#` · `ASP.NET Core 10` · `Entity Framework Core 10` · `PostgreSQL 17` · `Docker Compose` · `OpenAPI`
+**Tecnologias:** `C#` · `ASP.NET Core 10` · `Entity Framework Core 10` · `PostgreSQL 17` · `Docker Compose` · `OpenAPI` · `Scalar`
 
 ## Fluxo de status
 
@@ -41,7 +41,7 @@ ConnectionStrings__DefaultConnection='Host=localhost;Port=5433;Database=task_man
   dotnet run --project src/TaskManager.Api
 ```
 
-> O ASP.NET Core não lê o `.env`, por isso a connection string vai no ambiente. Em desenvolvimento, o contrato OpenAPI fica em `/openapi/v1.json`. Os endpoints estão em [Arquitetura](docs/arquitetura.md#contrato-http) e há exemplos em `src/TaskManager.Api/TaskManager.Api.http`.
+> O ASP.NET Core não lê o `.env`, por isso a connection string vai no ambiente. Em desenvolvimento, o contrato OpenAPI fica em `/openapi/v1.json` e a referência interativa do [Scalar](https://scalar.com) em `/scalar`, onde dá para testar as rotas pelo navegador. Os endpoints estão em [Arquitetura](docs/arquitetura.md#contrato-http) e há exemplos em `src/TaskManager.Api/TaskManager.Api.http`.
 
 ## Estrutura
 
