@@ -6,7 +6,6 @@ namespace TaskManager.Api.Controllers;
 
 [ApiController]
 [Route("api/tasks")]
-[Produces("application/json")]
 public class TasksController(TaskService taskService) : ControllerBase
 {
     [HttpGet]
