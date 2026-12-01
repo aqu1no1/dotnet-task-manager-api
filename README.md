@@ -14,20 +14,61 @@ Backend do Task Manager, consumido pelo [front-end em Angular](https://github.co
 
 **Tecnologias:** `C#` · `ASP.NET Core 10` · `Entity Framework Core 10` · `PostgreSQL 17` · `Docker Compose` · `OpenAPI` · `Scalar`
 
+## Visão do sistema
+
+```mermaid
+flowchart LR
+    web["Front-end Angular<br/>angular-task-manager-web"]
+    dev["Desenvolvedor<br/>Scalar em /scalar"]
+
+    subgraph api["TaskManager.Api · ASP.NET Core 10"]
+        direction LR
+        ctrl["TasksController<br/>/api/tasks"]
+        err["ApiExceptionHandler<br/>ProblemDetails 400 · 409"]
+        svc["TaskService<br/>TimeProvider"]
+        domain["TaskItem<br/>regras RN01–RN06"]
+        ctx["TaskManagerDbContext<br/>EF Core 10"]
+    end
+
+    db[("PostgreSQL 17<br/>tabela tasks")]
+
+    web -- "HTTP JSON" --> ctrl
+    dev -. "OpenAPI" .-> ctrl
+    ctrl --> svc
+    svc --> domain
+    svc --> ctx
+    ctx -- "Npgsql" --> db
+    domain -. "BusinessRuleException<br/>ArgumentException" .-> err
+```
+
+Uma requisição entra pelo `TasksController`, que valida o DTO e chama o `TaskService`. O service carrega a tarefa pelo `DbContext`, aplica a regra no `TaskItem` e salva no PostgreSQL. Quando o domínio recusa a operação, o `ApiExceptionHandler` transforma a exceção em `ProblemDetails`. Detalhes em [Arquitetura](docs/arquitetura.md).
+
 ## Fluxo de status
 
 ```mermaid
 stateDiagram-v2
     direction LR
-    [*] --> Pending
+    [*] --> Pending: POST /api/tasks
     Pending --> InProgress
     Pending --> Completed
     Pending --> Cancelled
     InProgress --> Completed
     InProgress --> Cancelled
-    Completed --> Arquivada: Archive
-    Arquivada --> Completed: Unarchive
+    Cancelled --> [*]
+
+    state "Completed + IsArchived" as Archived
+    Completed --> Archived: POST /archive
+    Archived --> Completed: POST /unarchive
 ```
+
+| Status | Significado | Pode ir para |
+|---|---|---|
+| `Pending` | Criada, ainda não iniciada | `InProgress`, `Completed`, `Cancelled` |
+| `InProgress` | Em andamento | `Completed`, `Cancelled` |
+| `Completed` | Concluída; `CompletedAt` é preenchida | nenhum (pode ser arquivada) |
+| `Cancelled` | Cancelada | nenhum |
+
+Arquivar não é um status: é a flag `IsArchived`, permitida só em tarefas concluídas. Enquanto arquivada, a tarefa não muda de status nem de dados até ser desarquivada. A troca de status usa `PATCH /api/tasks/{id}/status`; qualquer transição fora da tabela, inclusive para o mesmo status, responde `409 Conflict`.
 
 ## Como executar
 
