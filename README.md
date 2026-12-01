@@ -58,6 +58,7 @@ ConnectionStrings__DefaultConnection='Host=localhost;Port=5433;Database=task_man
 | --- | --- |
 | [Arquitetura](docs/arquitetura.md) | Camadas, responsabilidades e decisões do MVP |
 | [Workflow .NET](docs/workflow-dotnet.md) | Execução local, migrations, testes e ciclo de mudança |
+| [Casos de teste](docs/casos-de-teste.md) | Casos do MVP e os testes xUnit que os cobrem |
 | [CI e releases](docs/ci-releases.md) | Pipelines, release manual e branch protection |
 | [Changelog](CHANGELOG.md) | Histórico de versões |
 
