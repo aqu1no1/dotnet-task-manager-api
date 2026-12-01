@@ -41,13 +41,13 @@ ConnectionStrings__DefaultConnection='Host=localhost;Port=5433;Database=task_man
   dotnet run --project src/TaskManager.Api
 ```
 
-> O ASP.NET Core não lê o `.env`, por isso a connection string vai no ambiente. Em desenvolvimento, o contrato OpenAPI fica em `/openapi/v1.json`.
+> O ASP.NET Core não lê o `.env`, por isso a connection string vai no ambiente. Em desenvolvimento, o contrato OpenAPI fica em `/openapi/v1.json`. Os endpoints estão em [Arquitetura](docs/arquitetura.md#contrato-http) e há exemplos em `src/TaskManager.Api/TaskManager.Api.http`.
 
 ## Estrutura
 
 | Caminho | O que tem |
 | --- | --- |
-| `src/TaskManager.Api` | Aplicação ASP.NET Core: modelos, `DbContext` e configurações EF Core |
+| `src/TaskManager.Api` | Aplicação ASP.NET Core: controllers, service, DTOs, modelos, `DbContext` e configurações EF Core |
 | `tests/TaskManager.UnitTests` | Testes unitários das regras de domínio |
 | `tests/TaskManager.IntegrationTests` | Testes de persistência contra PostgreSQL |
 | `docs/` | Documentação técnica |
